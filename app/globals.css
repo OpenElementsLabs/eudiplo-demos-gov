@@ -208,6 +208,12 @@ ol {
 .title {
   display: grid;
   gap: 16px;
+  scroll-margin-top: 16px;
+}
+/* Headings get focus when their view replaces the previous one (issue-form.tsx). */
+.title h1:focus,
+.scan h2:focus {
+  outline: none;
 }
 .title h1 {
   font-size: clamp(32px, 5vw, 48px);
@@ -637,6 +643,7 @@ code {
 }
 .scan {
   margin-top: 40px;
+  scroll-margin-top: 16px;
   border: 1px solid var(--line-default);
   border-top: 4px solid var(--gov-blue);
   border-radius: var(--radius);
