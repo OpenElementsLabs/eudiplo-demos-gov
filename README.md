@@ -3,6 +3,8 @@
 Single page that issues **demo** PIDs (`urn:demo:pid:1`) from the
 `demo-gov-issuer` tenant of EUDIPLO into an EUDI wallet such as Paradym.
 
+Live: https://gov.eudi.solutions (backend: https://service.eudi.solutions)
+
 ```bash
 cp .env.example .env.local   # fill in EUDIPLO_CLIENT_SECRET
 npm install
