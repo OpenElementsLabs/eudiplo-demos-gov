@@ -14,6 +14,8 @@ yourself, see the [deployed demo suite](https://eudi.solutions).
 [Support & Care for EUDIPLO](https://open-elements.com/eudiplo) offers support,
 integration, and further development from active contributors to the project.
 
+Live: https://gov.eudi.solutions (EUDIPLO backend: https://service.eudi.solutions)
+
 ![The Demo Government intro page, with an Issue a test ID button and three steps: fill in a test person, issue to wallet, and accept in your wallet.](docs/images/intro.png)
 
 > **Note:** Demo Government isn't a real government service. Every credential
