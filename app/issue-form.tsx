@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ageInYears, emptyInput, type PidInput, presets, validate } from "@/lib/pid";
 import { Icon } from "./icon-mask";
 
@@ -196,6 +196,22 @@ export default function IssueForm() {
   }
 
   const step: Step = !offer ? 1 : done ? 3 : 2;
+
+  // The form, the QR code and the result replace each other in place. On a
+  // phone the old scroll position would land below the new view (on "What you
+  // need"), so bring the new view's heading to the top and move focus to it.
+  const titleRef = useRef<HTMLDivElement>(null);
+  const scanRef = useRef<HTMLElement>(null);
+  const shownStep = useRef(step);
+  useEffect(() => {
+    if (shownStep.current === step) return;
+    shownStep.current = step;
+    const view = step === 2 ? scanRef.current : titleRef.current;
+    if (!view) return;
+    const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    view.scrollIntoView({ block: "start", behavior: smooth ? "smooth" : "auto" });
+    view.querySelector<HTMLElement>("h1, h2")?.focus({ preventScroll: true });
+  }, [step]);
   const fullName = `${titleCase(input.givenName)} ${titleCase(input.familyName)}`;
   const address = `${titleCase(input.streetAddress)}, ${input.postalCode} ${titleCase(input.locality)}, ${countryName(input.country)}`;
   const flagList = age === undefined ? [] : AGE_FLAGS.map((t) => ({ t, yes: age >= t }));
@@ -206,13 +222,15 @@ export default function IssueForm() {
     <>
       <div className="content">
         <div className="main">
-          <div className="title">
+          <div className="title" ref={titleRef}>
             {done && (
               <span className="big-check" aria-hidden="true">
                 <Icon name="check" size={36} />
               </span>
             )}
-            <h1>{done ? "Your test ID is in your wallet." : "Issue a test ID to your wallet."}</h1>
+            <h1 tabIndex={-1}>
+              {done ? "Your test ID is in your wallet." : "Issue a test ID to your wallet."}
+            </h1>
             <p className="lead">
               {done
                 ? `Your wallet accepted the test identity for ${fullName}${doneAt ? ` at ${doneAt.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}` : ""}. You can now use it with demo services that accept the EU Digital Identity Wallet.`
@@ -269,8 +287,8 @@ export default function IssueForm() {
                       Edit data
                     </button>
                   </div>
-                  <section className="scan" aria-labelledby="scan-title">
-                    <h2 id="scan-title" className="h2">
+                  <section className="scan" aria-labelledby="scan-title" ref={scanRef}>
+                    <h2 id="scan-title" className="h2" tabIndex={-1}>
                       Scan the code with your wallet
                     </h2>
                     <div className="scan-body">
