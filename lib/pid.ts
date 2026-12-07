@@ -51,7 +51,7 @@ export const emptyInput: PidInput = {
   country: "",
 };
 
-const AGE_THRESHOLDS = ["12", "14", "16", "18", "21", "65"] as const;
+export const AGE_THRESHOLDS = ["12", "14", "16", "18", "21", "65"] as const;
 
 export function ageInYears(birthdate: string, today = new Date()): number {
   const [y, m, d] = birthdate.split("-").map(Number);

@@ -39,3 +39,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Local-only admin client (never deployed)
+/eudiplo/config/demo-gov-issuer/clients/local-admin.json

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <!-- Demo Government issuer logo: the shield mark on a white tile. Not a real authority. -->
+  <rect width="512" height="512" rx="112" fill="#ffffff"/>
+  <g transform="translate(126 108.6) scale(8.667)">
+    <path d="M0 0H30V17C30 26.5 22.5 31.8 15 34C7.5 31.8 0 26.5 0 17V0Z" fill="#0B3A75"/>
+    <g fill="#ffffff">
+      <path d="M16.5 5H13.5V8H16.5V5Z"/><path d="M16 9.5H14V25.5H16V9.5Z"/>
+      <path d="M5 10L12.5 12V14.5L5 12.5V10Z"/><path d="M6.5 14.5L12.5 16.2V18.7L6.5 17V14.5Z"/>
+      <path d="M8 19L12.5 20.4V22.9L8 21.5V19Z"/><path d="M25 10L17.5 12V14.5L25 12.5V10Z"/>
+      <path d="M23.5 14.5L17.5 16.2V18.7L23.5 17V14.5Z"/><path d="M22 19L17.5 20.4V22.9L22 21.5V19Z"/>
+    </g>
+  </g>
+</svg>

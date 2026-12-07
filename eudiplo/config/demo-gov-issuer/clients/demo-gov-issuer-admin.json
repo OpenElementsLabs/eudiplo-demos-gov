@@ -1,0 +1,16 @@
+{
+  "$schema": "https://eudiplo.dev/schemas/v2/ClientConfigFile.schema.json",
+  "metadata": {
+    "generation": 1
+  },
+  "spec": {
+    "clientId": "demo-gov-issuer-admin",
+    "secret": "${DEMO_GOV_CLIENT_SECRET}",
+    "description": "Demo Government app and wallet-display script",
+    "roles": [
+      "clients:manage",
+      "issuance:manage",
+      "issuance:offer"
+    ]
+  }
+}

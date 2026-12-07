@@ -1,0 +1,14 @@
+{
+  "$schema": "https://eudiplo.dev/schemas/v4/KeyChainConfigFile.schema.json",
+  "metadata": {
+    "generation": 1
+  },
+  "spec": {
+    "id": "a49c9f52-1bc4-465c-8d9b-326a238fcd97",
+    "description": "Signs the test PID (generated locally)",
+    "usageType": "attestation",
+    "keySource": {
+      "type": "regenerate"
+    }
+  }
+}
