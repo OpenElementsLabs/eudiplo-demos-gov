@@ -1,0 +1,51 @@
+{
+  "$schema": "https://eudiplo.dev/schemas/v7/IssuanceConfigFile.schema.json",
+  "metadata": {
+    "generation": 2
+  },
+  "spec": {
+    "authorizationServers": [
+      {
+        "enabled": true,
+        "id": "issuer-built-in",
+        "label": "Built-in Authorization Server",
+        "requireDPoP": false,
+        "token": {
+          "lifetimeSeconds": 300,
+          "refreshTokenEnabled": true,
+          "refreshTokenExpiresInSeconds": 2592000
+        },
+        "type": "built-in"
+      }
+    ],
+    "batchSize": 1,
+    "credentialRequestEncryption": false,
+    "credentialResponseEncryption": false,
+    "display": [
+      {
+        "locale": "en-US",
+        "name": "Demo Government",
+        "logo": {
+          "uri": "demo-gov-logo.png",
+          "alt_text": "Demo Government shield"
+        }
+      },
+      {
+        "locale": "de-DE",
+        "name": "Demo Government",
+        "logo": {
+          "uri": "demo-gov-logo.png",
+          "alt_text": "Wappenschild der Demo Government"
+        }
+      }
+    ],
+    "dPopRequired": true,
+    "federation": null,
+    "notificationEndpointEnabled": true,
+    "registrationCertificate": null,
+    "txCodeMaxAttempts": null,
+    "walletAttestationRequired": false,
+    "walletAttestationStatusCheckMode": null,
+    "walletProviderTrustLists": []
+  }
+}

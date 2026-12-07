@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "wallet-display": "node --env-file=.env.local scripts/wallet-display.mjs"
   },
   "dependencies": {
     "next": "16.4.6",

@@ -1,0 +1,36 @@
+# A local EUDIPLO with the demo-gov-issuer tenant from ./config, to try changes
+# to the tenant before they go to the server. Same version as the server.
+#
+#   docker compose up -d        backend at http://localhost:3000, web client at http://localhost:4200
+#   docker compose restart eudiplo   re-imports ./config after a change
+#   docker compose down -v      removes the instance and its data
+services:
+  eudiplo:
+    image: ghcr.io/eudiplo/eudiplo:10.1.0
+    env_file: .env
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - eudiplo-data:/app/config
+      - ./config:/app/config/config:ro
+      - eudiplo-uploads:/app/uploads
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+
+  eudiplo-client:
+    image: ghcr.io/eudiplo/eudiplo-client:10.1.0
+    ports:
+      - "127.0.0.1:4200:8080"
+    environment:
+      - API_BASE_URL=http://localhost:3000
+    depends_on:
+      eudiplo:
+        condition: service_healthy
+
+volumes:
+  eudiplo-data:
+  eudiplo-uploads:

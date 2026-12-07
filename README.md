@@ -108,6 +108,54 @@ The client secret never reaches the browser. Only `lib/eudiplo.ts` uses the
 secret, and that module is marked `server-only`. The browser communicates only
 with the `/api/offers` routes.
 
+## Set how wallets show the test ID
+
+A wallet reads the issuer's name and logo, and the card's name, colors, and
+background image, from the issuer metadata that EUDIPLO publishes. Without
+them, a wallet such as Paradym names the issuer **Unknown Organization** and
+shows a plain card. The `wallet-display` script stores this display in the
+`demo-gov-issuer` tenant:
+
+| Shown in the wallet | Value |
+|---|---|
+| Issuer name and logo | Demo Government, with `wallet/logo.png` |
+| Card name | Test ID (English), Test-Ausweis (German) |
+| Card image and colors | `wallet/card.png`, white text on `#0b3a75` |
+
+![The test ID card: dark blue, with a guilloche band, the Demo Government shield, and the text "Demo Government · Test identity · not valid for real use".](wallet/card.png)
+
+To store the display:
+
+1.  In `.env.local`, set `EUDIPLO_ADMIN_CLIENT_ID` and
+    `EUDIPLO_ADMIN_CLIENT_SECRET` to a client with the `issuance:manage` role.
+    Without them, the script uses `EUDIPLO_CLIENT_ID` and
+    `EUDIPLO_CLIENT_SECRET`.
+1.  Compare the current and the planned display. This step changes nothing:
+
+    ```bash
+    npm run wallet-display
+    ```
+
+1.  Upload the images and store the display:
+
+    ```bash
+    npm run wallet-display -- --apply
+    ```
+
+    The script then reads the issuer metadata and checks that the image URLs
+    load. Running it again uploads nothing and changes nothing.
+
+Wallets copy the display when they receive a credential. To see the new card,
+issue a new test ID.
+
+> **Note:** Paradym also shows **Unknown Organization · Organization is not
+verified** for every issuer that isn't on its built-in list of trusted
+organizations. The display settings don't change this badge.
+
+The images are rendered from `wallet/card.svg` and `wallet/logo.svg`. If you
+change an SVG, render it to PNG again at the same size: 1200 × 756 for the
+card, 512 × 512 for the logo.
+
 ## Project structure
 
 The following table describes the main files:
@@ -121,3 +169,5 @@ The following table describes the main files:
 | `app/api/offers/[session]/route.ts` | Returns the status of an offer session. |
 | `lib/pid.ts` | The input type, the demo identities, validation, and the mapping to PID claims. |
 | `lib/eudiplo.ts` | The EUDIPLO API client. Runs only on the server. |
+| `scripts/wallet-display.mjs` | Stores how wallets show the issuer and the card. |
+| `wallet/` | The card image and the issuer logo, as SVG sources and PNG files. |
