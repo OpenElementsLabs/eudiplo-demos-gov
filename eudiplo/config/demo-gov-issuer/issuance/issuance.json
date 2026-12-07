@@ -1,7 +1,7 @@
 {
   "$schema": "https://eudiplo.dev/schemas/v7/IssuanceConfigFile.schema.json",
   "metadata": {
-    "generation": 2
+    "generation": 3
   },
   "spec": {
     "authorizationServers": [

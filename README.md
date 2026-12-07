@@ -4,7 +4,7 @@ Demo Government is a Next.js app that issues test person identification data
 (PID) credentials to a European Digital Identity (EUDI) wallet, such as
 Paradym. The app uses the `demo-gov-issuer` tenant of
 [EUDIPLO](https://github.com/openwallet-foundation-labs/eudiplo) to issue
-credentials of type `urn:demo:pid:1`.
+credentials of type `https://gov.eudi.solutions/vct/pid`.
 
 The app is part of the EUDIPLO demo set. Its intro page links to the demo
 overview and to the next demo. To try the whole demo set without running it
@@ -110,51 +110,107 @@ with the `/api/offers` routes.
 
 ## Set how wallets show the test ID
 
-A wallet reads the issuer's name and logo, and the card's name, colors, and
-background image, from the issuer metadata that EUDIPLO publishes. Without
-them, a wallet such as Paradym names the issuer **Unknown Organization** and
-shows a plain card. The `wallet-display` script stores this display in the
-`demo-gov-issuer` tenant:
+A wallet takes what it shows from three places:
 
-| Shown in the wallet | Value |
+| Shown in the wallet | Where it comes from |
 |---|---|
-| Issuer name and logo | Demo Government, with `wallet/logo.png` |
-| Card name | Test ID (English), Test-Ausweis (German) |
-| Card image and colors | `wallet/card.png`, white text on `#0b3a75` |
+| Issuer name and logo | The issuer display in `issuance/issuance.json` of the `demo-gov-issuer` tenant, with `wallet/logo.png`. |
+| Card drawn with the holder's data | The type metadata that this app serves at `/vct/pid`, with the template `wallet/card-template.svg`. |
+| Card in wallets without SVG templates | The credential display in `issuance/credentials/pid.json`: Test ID (English) or Test-Ausweis (German), white text on `#0b3a75`, with `wallet/card.png`. |
 
-![The test ID card: dark blue, with a guilloche band, the Demo Government shield, and the text "Demo Government · Test identity · not valid for real use".](wallet/card.png)
-
-To store the display:
-
-1.  In `.env.local`, set `EUDIPLO_ADMIN_CLIENT_ID` and
-    `EUDIPLO_ADMIN_CLIENT_SECRET` to a client with the `issuance:manage` role.
-    Without them, the script uses `EUDIPLO_CLIENT_ID` and
-    `EUDIPLO_CLIENT_SECRET`.
-1.  Compare the current and the planned display. This step changes nothing:
-
-    ```bash
-    npm run wallet-display
-    ```
-
-1.  Upload the images and store the display:
-
-    ```bash
-    npm run wallet-display -- --apply
-    ```
-
-    The script then reads the issuer metadata and checks that the image URLs
-    load. Running it again uploads nothing and changes nothing.
-
-Wallets copy the display when they receive a credential. To see the new card,
+Wallets copy all of this when they receive a credential. To see a change,
 issue a new test ID.
 
-> **Note:** Paradym also shows **Unknown Organization · Organization is not
-verified** for every issuer that isn't on its built-in list of trusted
-organizations. The display settings don't change this badge.
+> **Note:** Paradym shows **Unknown Organization** unless the issuer metadata
+is signed with an access certificate from a list that Paradym trusts, such as
+an EUDI Hub sandbox access certificate. The display settings don't change this
+badge.
 
 The images are rendered from `wallet/card.svg` and `wallet/logo.svg`. If you
 change an SVG, render it to PNG again at the same size: 1200 × 756 for the
 card, 512 × 512 for the logo.
+
+### Where the tenant configuration lives
+
+The EUDIPLO instance at `https://service.eudi.solutions` imports its tenants
+from the `config/` folder of
+[eudiplo-demos-infra](https://github.com/OpenElementsLabs/eudiplo-demos-infra)
+on every start, and refuses changes through its API. To change the issuer or
+the credential display in production, change `config/demo-gov-issuer` there in
+a pull request, and raise `metadata.generation` in every file that you change.
+
+The tenant folder `eudiplo/config/demo-gov-issuer` in this repository is a copy
+for the local EUDIPLO. Its client and its signing key are local stand-ins:
+copy only the files in `issuance/` and `images/` to the infra repository.
+
+### Draw the card from the holder's data
+
+A wallet that supports SD-JWT VC SVG templates, such as Paradym, draws the
+card itself, with the holder's surname, given names, birth date, and country
+on it. The app serves what the wallet needs:
+
+| Route | Content |
+|---|---|
+| `/vct/pid` | The type metadata: the card name, the claim labels in English and German, and the SVG template with the claim that fills each placeholder. |
+| `/vct/pid/card.svg` | The SVG template, `wallet/card-template.svg`. |
+
+A wallet fetches the type metadata only when the credential type, `vct`, is
+an `https` URL, so the `vct` of the test PID is
+`https://gov.eudi.solutions/vct/pid`. The app builds the `vct` in the metadata
+from the host that the wallet requested, so the two values match. Behind a
+proxy, the proxy must pass the `X-Forwarded-Host` and `X-Forwarded-Proto`
+headers.
+
+> **Caution:** EUDIPLO verifiers compare `vct_values` exactly. A verifier that
+requests the test PID must list both `https://gov.eudi.solutions/vct/pid` and
+`urn:demo:pid:1`, the type of the test IDs that were issued before.
+
+When you edit the template, keep the following in mind:
+
+- Each placeholder, such as `{{family_name}}`, must name an `svg_id` in
+  `lib/pid-type.ts`. This also applies to placeholders in comments. Otherwise,
+  the wallet doesn't draw the card.
+- The wallet inserts claim values as they are. It can't change their case or
+  format, so the birth date shows as `1990-05-12`.
+- A claim in an array, such as `nationalities`, can't be on the card.
+- Keep the template self-contained, without scripts, external fonts, or
+  external images, at 856 × 540, the size of an ID card.
+- Restart the app after an edit. The app reads the template once and computes
+  its integrity hash from it.
+
+### Test with a local EUDIPLO
+
+`eudiplo/docker-compose.yml` runs EUDIPLO 10.1.0 with the tenant folder of this
+repository. A wallet on your phone needs to reach it over `https`, for example
+through a [cloudflared](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/do-more-with-tunnels/trycloudflare/)
+quick tunnel.
+
+1.  Start a tunnel to EUDIPLO, and note the `https://…trycloudflare.com` URL
+    that it prints:
+
+    ```bash
+    cloudflared tunnel --url http://localhost:3000
+    ```
+
+1.  Copy `eudiplo/.env.example` to `eudiplo/.env`. Set `PUBLIC_URL` to the
+    tunnel URL, and fill in the secrets.
+1.  Start EUDIPLO:
+
+    ```bash
+    docker compose -f eudiplo/docker-compose.yml up -d
+    ```
+
+1.  Start the app against it, with `EUDIPLO_URL=http://localhost:3000` and
+    `EUDIPLO_CLIENT_SECRET` set to `DEMO_GOV_CLIENT_SECRET`.
+
+The local test IDs use the type metadata of the production app. To try a
+template change, also serve the app through a tunnel, and set `vct` in
+`eudiplo/config/demo-gov-issuer/issuance/credentials/pid.json` to
+`https://<app tunnel>/vct/pid` while you test.
+
+> **Note:** EUDIPLO writes the host of `PUBLIC_URL` into its signing
+certificate. When the tunnel URL changes, wallets reject the credentials. Run
+`docker compose -f eudiplo/docker-compose.yml down -v` and start again.
 
 ## Project structure
 
@@ -168,6 +224,9 @@ The following table describes the main files:
 | `app/api/offers/route.ts` | Creates an offer and returns it as a QR code. |
 | `app/api/offers/[session]/route.ts` | Returns the status of an offer session. |
 | `lib/pid.ts` | The input type, the demo identities, validation, and the mapping to PID claims. |
+| `app/vct/pid/route.ts` | Serves the SD-JWT VC type metadata of the test PID. |
+| `app/vct/pid/card.svg/route.ts` | Serves the SVG template of the card. |
 | `lib/eudiplo.ts` | The EUDIPLO API client. Runs only on the server. |
-| `scripts/wallet-display.mjs` | Stores how wallets show the issuer and the card. |
-| `wallet/` | The card image and the issuer logo, as SVG sources and PNG files. |
+| `lib/pid-type.ts` | The type metadata: card names, claim labels, and the template's placeholders. |
+| `wallet/` | The card image, the issuer logo, and the card template, as SVG sources and PNG files. |
+| `eudiplo/` | A local EUDIPLO with a copy of the `demo-gov-issuer` tenant, for tests. |
